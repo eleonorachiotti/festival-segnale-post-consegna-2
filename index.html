@@ -16,7 +16,7 @@
     <div class="container">
       <a class="brand" href="index.html">Segnale<span>Festival di design</span></a>
       <nav aria-label="Navigazione principale">
-        <a href="index.html">Home</a>
+        <a href="index.html" aria-current="page">Home</a>
         <a href="programma.html">Programma</a>
         <a href="info.html">Info e luoghi</a>
       </nav>
@@ -48,6 +48,14 @@
       </ul>
       <p class="reading-text">Festival, sedi ed eventi sono inventati per questa esercitazione. Non rappresentano un evento reale.</p>
     </section>
+
+    <section class="content-section news-section" aria-labelledby="titolo-notizie">
+      <p class="eyebrow">Attualità</p>
+      <h2 id="titolo-notizie">Notizie da Torino</h2>
+      <p id="stato-notizie" class="reading-text" aria-live="polite">Caricamento delle notizie…</p>
+      <ul id="lista-notizie" class="news-list"></ul>
+      <p class="news-source">Notizie dal feed RSS di ANSA Piemonte. I contenuti appartengono ad ANSA.</p>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -55,5 +63,80 @@
       <p>Segnale · Progetto didattico · Festival immaginario</p>
     </div>
   </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script>
+    const URL_CSV_NOTIZIE = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSr_HPa8y3FYU85Gtd_-RYE1LN7jFFi0SufowogibTqrcIYyrn6XnQOHIdXry5Gc72qR4wXuDMHfPb9/pub?gid=108073754&single=true&output=csv";
+
+    const listaNotizie = document.getElementById("lista-notizie");
+    const statoNotizie = document.getElementById("stato-notizie");
+
+    function mostraErroreNotizie() {
+      statoNotizie.textContent = "Le notizie non sono disponibili al momento.";
+      listaNotizie.replaceChildren();
+    }
+
+    function formattaDataNotizia(valore) {
+      if (!valore) return "";
+
+      const data = new Date(valore);
+      if (Number.isNaN(data.getTime())) return valore;
+
+      return new Intl.DateTimeFormat("it-IT", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "Europe/Rome"
+      }).format(data);
+    }
+
+    Papa.parse(URL_CSV_NOTIZIE, {
+      download: true,
+      header: true,
+      skipEmptyLines: true,
+
+      complete: function (risultato) {
+        const notizie = risultato.data
+          .filter(riga => riga.titolo && riga.link)
+          .slice(0, 5);
+
+        if (risultato.errors.length > 0 || notizie.length === 0) {
+          mostraErroreNotizie();
+          return;
+        }
+
+        notizie.forEach(riga => {
+          const elemento = document.createElement("li");
+          const link = document.createElement("a");
+          const data = document.createElement("time");
+
+          link.href = riga.link;
+          link.textContent = riga.titolo;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+
+          const dataFormattata = formattaDataNotizia(riga.data);
+          if (dataFormattata) {
+            data.textContent = dataFormattata;
+            data.className = "news-date";
+
+            const dataValida = new Date(riga.data);
+            if (!Number.isNaN(dataValida.getTime())) {
+              data.dateTime = dataValida.toISOString();
+            }
+
+            elemento.append(data);
+          }
+
+          elemento.append(link);
+          listaNotizie.append(elemento);
+        });
+
+        statoNotizie.textContent = "";
+      },
+
+      error: mostraErroreNotizie
+    });
+  </script>
 </body>
 </html>

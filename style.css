@@ -469,3 +469,47 @@ h3 {
     transition-duration: 0.01ms !important;
   }
 }
+/* Notizie da Torino */
+.news-section {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--colore-bordo);
+  border-radius: var(--raggio);
+  background: var(--colore-rosa);
+}
+
+.news-section h2 {
+  margin-bottom: 0.75rem;
+}
+
+.news-list {
+  display: grid;
+  gap: 1rem;
+  padding-left: 1.25rem;
+}
+
+.news-list li {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--colore-bordo);
+}
+
+.news-list li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.news-list a {
+  font-weight: 700;
+}
+
+.news-date {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--colore-secondario);
+  font-size: 0.9rem;
+}
+
+.news-source {
+  margin-bottom: 0;
+  color: var(--colore-secondario);
+  font-size: 0.875rem;
+}
