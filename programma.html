@@ -50,7 +50,14 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.5.3/papaparse.min.js"></script>
   <script>
+    const URL_EVENTI_CSV =
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vSr_HPa8y3FYU85Gtd_-RYE1LN7jFFi0SufowogibTqrcIYyrn6XnQOHIdXry5Gc72qR4wXuDMHfPb9/pub?gid=304838260&single=true&output=csv";
+
+    const URL_SEDI_CSV =
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vSr_HPa8y3FYU85Gtd_-RYE1LN7jFFi0SufowogibTqrcIYyrn6XnQOHIdXry5Gc72qR4wXuDMHfPb9/pub?gid=462537811&single=true&output=csv";
+
     const statoProgramma = document.querySelector("#stato-programma");
     const grigliaEventi = document.querySelector("#event-grid");
 
@@ -59,25 +66,50 @@
       return `${giorno}/${mese}/${anno}`;
     }
 
+    function leggiCsv(url) {
+      return new Promise((resolve, reject) => {
+        Papa.parse(url, {
+          download: true,
+          header: true,
+          skipEmptyLines: true,
+          complete: risultato => {
+            if (risultato.errors.length > 0) {
+              reject(new Error("Il CSV contiene dati non leggibili."));
+              return;
+            }
+
+            resolve(risultato.data);
+          },
+          error: errore => reject(errore)
+        });
+      });
+    }
+
     async function caricaProgramma() {
       try {
-        const [rispostaEventi, rispostaSedi] = await Promise.all([
-          fetch("dati/eventi.json"),
-          fetch("dati/sedi.json")
+        const [righeEventi, righeSedi] = await Promise.all([
+          leggiCsv(URL_EVENTI_CSV),
+          leggiCsv(URL_SEDI_CSV)
         ]);
 
-        if (!rispostaEventi.ok || !rispostaSedi.ok) {
-          throw new Error("Non è stato possibile leggere i file JSON.");
+        if (!Array.isArray(righeEventi) || !Array.isArray(righeSedi)) {
+          throw new Error("Il formato dei CSV non è valido.");
         }
 
-        const [eventi, sedi] = await Promise.all([
-          rispostaEventi.json(),
-          rispostaSedi.json()
-        ]);
+        const eventi = righeEventi
+          .filter(evento => evento.id && evento.titolo)
+          .map(evento => ({
+            ...evento,
+            id: Number(evento.id),
+            sede_id: Number(evento.sede_id)
+          }));
 
-        if (!Array.isArray(eventi) || !Array.isArray(sedi)) {
-          throw new Error("Il formato dei file JSON non è valido.");
-        }
+        const sedi = righeSedi
+          .filter(sede => sede.id && sede.nome)
+          .map(sede => ({
+            ...sede,
+            id: Number(sede.id)
+          }));
 
         grigliaEventi.replaceChildren();
 
@@ -96,7 +128,7 @@
           scheda.className = "event-card";
 
           const immagine = document.createElement("img");
-          immagine.src = evento.immagine;
+          immagine.src = evento.immagine || "";
           immagine.alt = evento.immagine_alt || "";
           immagine.width = 900;
           immagine.height = 600;
@@ -113,7 +145,7 @@
           titolo.textContent = evento.titolo;
 
           const descrizione = document.createElement("p");
-          descrizione.textContent = evento.descrizione;
+          descrizione.textContent = evento.descrizione || "";
 
           const luogo = document.createElement("p");
           luogo.className = "event-place";
@@ -134,6 +166,7 @@
         statoProgramma.textContent = "";
       } catch (errore) {
         console.error(errore);
+        grigliaEventi.replaceChildren();
         statoProgramma.textContent =
           "Non è stato possibile caricare il programma. Riprova più tardi.";
       }

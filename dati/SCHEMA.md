@@ -1,59 +1,30 @@
 # Schema dei dati — Segnale
 
-## Entità
+I dati degli eventi e delle sedi sono gestiti in un foglio Google pubblicato sul web in formato CSV. Il sito legge i dati pubblicati: per aggiornare eventi o sedi si modifica il foglio, senza cambiare i file del sito e senza fare un commit.
 
-### Evento
+Il foglio contiene le schede `eventi` e `sedi`. La prima riga di ciascuna scheda contiene i nomi dei campi, che devono corrispondere a quelli usati dal sito. I valori del CSV vengono letti come testo.
 
-| Campo | Tipo | Definizione |
-|---|---|---|
-| `id` | Numero intero | Identificativo univoco dell’evento; chiave primaria. |
-| `titolo` | Testo | Titolo dell’evento. |
-| `data` | Data (`AAAA-MM-GG`) | Data in cui si svolge l’evento. |
-| `orario` | Testo (`HH:MM`) | Orario di inizio dell’evento. |
-| `categoria` | Testo | Tipologia dell’evento, per esempio “Incontro”, “Laboratorio” o “Mostra”. |
-| `descrizione` | Testo | Descrizione dell’evento. |
-| `immagine` | Testo | Percorso del file immagine. |
-| `immagine_alt` | Testo | Testo alternativo dell’immagine. |
-| `sede_id` | Numero intero | Identificativo della sede in cui si svolge l’evento; chiave esterna verso `Sede.id`. |
+## Eventi
 
-### Sede
+La scheda `eventi` contiene un evento per riga. I campi sono quelli presenti nell’intestazione e nei dati di `eventi.csv`.
 
-| Campo | Tipo | Definizione |
-|---|---|---|
-| `id` | Numero intero | Identificativo univoco della sede; chiave primaria. |
-| `nome` | Testo | Nome della sede. |
-| `indirizzo` | Testo | Indirizzo della sede. |
+Il campo `sede_id` collega un evento alla sede corrispondente nella scheda `sedi`. Il valore deve corrispondere all’ID della sede. Se non esiste una sede corrispondente, il sito mostra **«Sede da definire»**.
 
-## Chiavi e relazione
+## Sedi
 
-`Evento.id` e `Sede.id` sono le chiavi primarie delle rispettive entità. Ogni evento fa riferimento a una sede tramite `Evento.sede_id`, che corrisponde a `Sede.id`. Una sede può ospitare zero o più eventi; ogni evento è associato a una sede.
+La scheda `sedi` contiene una sede per riga. I campi sono quelli presenti nell’intestazione e nei dati di `sedi.csv`.
 
-## Quantità
+L’ID di ogni sede deve corrispondere al valore di `sede_id` degli eventi che si svolgono in quella sede.
 
-Il dataset contiene sei eventi e tre sedi.
-
-## Schema entità-relazione
+## Relazione tra eventi e sedi
 
 ```mermaid
 erDiagram
-    SEDE ||--o{ EVENTO : ospita
-
-    SEDE {
-        int id PK
-        string nome
-        string indirizzo
+    SEDI ||--o{ EVENTI : ospita
+    SEDI {
+        string id
     }
-
-    EVENTO {
-        int id PK
-        string titolo
-        date data
-        string orario
-        string categoria
-        string descrizione
-        string immagine
+    EVENTI {
+        string sede\_id
         string immagine\_alt
-        int sede\_id FK
     }
-
-
