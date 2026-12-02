@@ -1,0 +1,46 @@
+## Sessione 1
+
+Il supporto AI è stato utilizzato per sviluppare e verificare alcune parti del sito del festival immaginario Segnale, con particolare attenzione al caricamento dei dati degli eventi e delle sedi, all’integrazione del meteo e alla coerenza grafica tra le pagine.
+
+## Attività svolte
+
+- È stata aggiornata la pagina `programma.html` per caricare gli eventi da `dati/eventi.json` e le sedi da `dati/sedi.json` tramite `fetch`.
+- Le schede degli eventi vengono generate dinamicamente. Il collegamento tra evento e sede usa il campo `sede_id`; se la sede non viene trovata, la scheda mostra “Sede da definire”.
+- Sono stati previsti messaggi per il caricamento, l’assenza di eventi e gli errori nel recupero dei file JSON.
+- È stata aggiornata la pagina `info.html` con una sezione meteo per Torino basata sull’API Open-Meteo. La sezione mostra temperatura, velocità del vento e ora del dato, include la fonte e la licenza CC BY 4.0 e segnala che si tratta del meteo di oggi.
+- La gestione degli errori meteo mostra un messaggio nella scheda senza impedire la visualizzazione del resto della pagina.
+- È stato preparato `dati/SCHEMA.md` per documentare le entità Evento e Sede, le chiavi primarie, la chiave esterna e la relazione tra le entità.
+- È stato rivisto `style.css` per mantenere la palette richiesta, lo sfondo rosa del corpo delle schede evento e la striscia rosa della card meteo.
+- È stato verificato il codice di `index.html` e la presenza dei sei eventi e delle tre sedi nei dati forniti.
+
+## Scelte di progetto
+
+I dati degli eventi e delle sedi sono separati dalla struttura HTML, così da poter aggiornare il programma modificando i file JSON. Il collegamento tramite identificativi evita di ripetere i dati delle sedi in ogni evento. La pagina meteo usa dati aggiornati forniti da un servizio esterno e comunica chiaramente che non si tratta di una previsione per le date del festival.
+
+Per la grafica sono stati mantenuti il font Lato, l’header sticky, la navigazione responsive, la galleria Swiper e la mappa uMap. Le immagini sono impostate per adattarsi allo spazio disponibile senza ritagli forzati.
+
+## Uso dell’AI
+
+L’AI è stata usata come supporto per rivedere il codice, individuare possibili problemi di visualizzazione, proporre modifiche CSS e organizzare la documentazione del progetto. 
+
+## Sessione 2
+
+### Notizie da Torino nella Home
+
+È stata aggiunta a `index.html`, prima del footer, la sezione «Notizie da Torino». La sezione legge i dati dalla scheda `notizie` del foglio Google, pubblicata in formato CSV, usando la libreria Papa Parse caricata tramite CDN.
+
+Il codice mostra fino a cinque notizie, ciascuna con la data formattata in italiano e il titolo collegato all’articolo originale. I collegamenti si aprono in una nuova scheda. È stata aggiunta anche l’attribuzione alla fonte: «Notizie dal feed RSS di ANSA Piemonte. I contenuti appartengono ad ANSA».
+
+In caso di errore nel caricamento del CSV, la Home mostra un messaggio dedicato senza impedire la visualizzazione del resto della pagina. La sezione è stata inserita prima del footer e sono state aggiunte in `style.css` le regole per presentarla usando i colori e lo stile già presenti nel sito.
+
+La scheda `notizie` del foglio Google contiene le intestazioni `titolo`, `link` e `data`; una formula `IMPORTFEED` recupera i dati del feed RSS. La scheda è stata pubblicata come CSV e il suo indirizzo è stato inserito nel codice della Home.
+
+### Aggiornamento automatico del feed
+
+È stato valutato l’aggiornamento orario delle notizie tramite Google Apps Script. Per attivarlo, la schermata di autorizzazione richiedeva permessi estesi sui fogli Google dell’account, inclusa la possibilità di visualizzare, modificare, creare ed eliminare fogli.
+
+L’attivatore orario non è stato autorizzato né configurato, per evitare di concedere quei permessi. La funzione delle notizie sul sito resta attiva; l’aggiornamento automatico del feed ogni ora è stato lasciato facoltativo e non realizzato.
+
+### Verifiche e passaggi successivi
+
+La sezione delle notizie è stata verificata con Live Preview e il caricamento funziona. Restano da controllare la Home a larghezza mobile e desktop e la versione pubblica su GitHub Pages. Dopo aver completato tali verifiche, il sito aggiornato dovrà essere pubblicato nella repository esistente.
