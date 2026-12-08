@@ -29,7 +29,10 @@
       <p class="eyebrow">12–13 giugno · Torino · Festival immaginario</p>
       <h1>Info e luoghi</h1>
       <p class="lead">Scopri le sedi del festival e come raggiungerle.</p>
-      <p class="reading-text">Gli appuntamenti di Segnale si svolgono in tre luoghi di Torino. Le fotografie e la mappa aiutano a orientarsi tra le sedi.</p>
+      <p class="reading-text">
+        Gli appuntamenti di Segnale si svolgono in tre luoghi di Torino.
+        Le fotografie e la mappa aiutano a orientarsi tra le sedi.
+      </p>
     </section>
 
     <section class="content-section" aria-labelledby="meteo-titolo">
@@ -70,40 +73,12 @@
 
     <section class="content-section" aria-labelledby="galleria-titolo">
       <h2 id="galleria-titolo">Le sedi</h2>
+      <p id="stato-sedi" role="status" aria-live="polite">
+        Caricamento delle sedi…
+      </p>
 
-      <div class="swiper luoghi-swiper" aria-label="Galleria fotografica delle sedi">
-        <div class="swiper-wrapper">
-          <figure class="swiper-slide">
-            <img src="assets/luoghi/sede-centrale.jpg"
-                 alt="Edificio della sede centrale del Politecnico di Torino in corso Duca degli Abruzzi"
-                 width="1200" height="800">
-            <figcaption>
-              <strong>Sede centrale</strong>
-              <span>Corso Duca degli Abruzzi 24 — Officina Nord nel festival immaginario.</span>
-            </figcaption>
-          </figure>
-
-          <figure class="swiper-slide">
-            <img src="assets/luoghi/politecnico-valentino.jpg"
-                 alt="Cortile geometrico del complesso del Valentino a Torino"
-                 width="1200" height="800">
-            <figcaption>
-              <strong>Politecnico al Valentino</strong>
-              <span>Viale Mattioli 39 — Spazio Forma nel festival immaginario.</span>
-            </figcaption>
-          </figure>
-
-          <figure class="swiper-slide">
-            <img src="assets/luoghi/mirafiori.jpg"
-                 alt="Edificio del Centro Design a Mirafiori, Torino"
-                 width="1200" height="800">
-            <figcaption>
-              <strong>Sede di Mirafiori</strong>
-              <span>Corso Luigi Settembrini 178 — Cortile Comune nel festival immaginario.</span>
-            </figcaption>
-          </figure>
-        </div>
-
+      <div class="swiper luoghi-swiper" aria-label="Galleria fotografica delle sedi" hidden>
+        <div class="swiper-wrapper" id="galleria-sedi"></div>
         <div class="gallery-controls">
           <button class="swiper-button-prev" type="button" aria-label="Fotografia precedente"></button>
           <span class="swiper-pagination" aria-live="polite"></span>
@@ -114,11 +89,13 @@
 
     <section class="content-section" aria-labelledby="arrivare-titolo">
       <h2 id="arrivare-titolo">Come arrivare</h2>
-      <p class="reading-text">Consulta la mappa per individuare le tre sedi. Gli indirizzi e i collegamenti alle indicazioni sono riportati anche qui sotto.</p>
+      <p class="reading-text">
+        Consulta la mappa e gli indirizzi per individuare le sedi del festival.
+      </p>
 
       <div class="map-container">
         <iframe id="mappa-sedi"
-          title="Mappa delle tre sedi di riferimento per il festival Segnale a Torino"
+          title="Mappa delle sedi di riferimento per il festival Segnale a Torino"
           src="https://umap.openstreetmap.fr/it/map/segnale-sedi-del-festival-immaginario_1479665?scaleControl=false&amp;miniMapControl=false&amp;scrollWheelZoom=false&amp;zoomControl=true&amp;editMode=disabled&amp;moreControl=true&amp;searchControl=null&amp;tilelayersControl=null&amp;embedControl=null&amp;datalayersControl=true&amp;onLoadPanel=none&amp;captionBar=false&amp;captionMenus=true#12/45.0465/7.6528"
           loading="lazy">
         </iframe>
@@ -130,20 +107,7 @@
         </a>
       </p>
 
-      <ul class="venue-addresses">
-        <li>
-          <strong>Sede centrale</strong> — Corso Duca degli Abruzzi 24, Torino.
-          <a href="https://www.google.com/maps/search/?api=1&amp;query=Corso+Duca+degli+Abruzzi+24%2C+Torino">Indicazioni stradali</a>
-        </li>
-        <li>
-          <strong>Politecnico al Valentino</strong> — Viale Mattioli 39, Torino.
-          <a href="https://www.google.com/maps/search/?api=1&amp;query=Viale+Mattioli+39%2C+Torino">Indicazioni stradali</a>
-        </li>
-        <li>
-          <strong>Sede di Mirafiori</strong> — Corso Luigi Settembrini 178, Torino.
-          <a href="https://www.google.com/maps/search/?api=1&amp;query=Corso+Luigi+Settembrini+178%2C+Torino">Indicazioni stradali</a>
-        </li>
-      </ul>
+      <ul class="venue-addresses" id="indirizzi-sedi"></ul>
     </section>
   </main>
 
@@ -153,31 +117,159 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.js"></script>
-  <script>
-    new Swiper(".luoghi-swiper", {
-      slidesPerView: 1,
-      spaceBetween: 24,
-      loop: false,
-      keyboard: {
-        enabled: true,
-        onlyInViewport: true
-      },
-      navigation: {
-        nextEl: ".swiper-button-next",
-        prevEl: ".swiper-button-prev"
-      },
-      pagination: {
-        el: ".swiper-pagination",
-        type: "fraction"
-      },
-      a11y: {
-        enabled: true
-      }
-    });
-  </script>
 
   <script>
+    const SUPABASE_URL = "https://zgtmmkmejwenhxglpmum.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_kTB7Hnxs63_bhN7vztzU9g_Y_0p2og3";
+
+    const client = supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
+    function creaLinkIndicazioni(indirizzo) {
+      return "https://www.google.com/maps/search/?api=1&query=" +
+        encodeURIComponent(indirizzo);
+    }
+
+    function aggiungiTesto(parent, tag, testo) {
+      const elemento = document.createElement(tag);
+      elemento.textContent = testo;
+      parent.append(elemento);
+      return elemento;
+    }
+
+    function inizializzaSwiper() {
+      const contenitore = document.querySelector(".luoghi-swiper");
+      contenitore.hidden = false;
+
+      new Swiper(".luoghi-swiper", {
+        slidesPerView: 1,
+        spaceBetween: 24,
+        loop: false,
+        keyboard: {
+          enabled: true,
+          onlyInViewport: true
+        },
+        navigation: {
+          nextEl: ".swiper-button-next",
+          prevEl: ".swiper-button-prev"
+        },
+        pagination: {
+          el: ".swiper-pagination",
+          type: "fraction"
+        },
+        a11y: {
+          enabled: true
+        }
+      });
+    }
+
+    async function caricaSedi() {
+      const stato = document.querySelector("#stato-sedi");
+      const galleria = document.querySelector("#galleria-sedi");
+      const indirizzi = document.querySelector("#indirizzi-sedi");
+
+      try {
+        const [
+          { data: sedi, error: erroreSedi },
+          { data: eventi, error: erroreEventi }
+        ] = await Promise.all([
+          client.from("sedi").select("*").order("id"),
+          client.from("eventi").select("id, titolo, data, orario, sede_id").order("data")
+        ]);
+
+        if (erroreSedi) throw erroreSedi;
+        if (erroreEventi) throw erroreEventi;
+
+        if (!sedi || sedi.length === 0) {
+          stato.textContent = "Al momento non ci sono sedi disponibili.";
+          return;
+        }
+
+        galleria.replaceChildren();
+        indirizzi.replaceChildren();
+
+        for (const sede of sedi) {
+          const slide = document.createElement("figure");
+          slide.className = "swiper-slide";
+
+          if (sede.immagine) {
+            const immagine = document.createElement("img");
+            immagine.src = sede.immagine;
+            immagine.alt = sede.immagine_alt || "";
+            immagine.width = 1200;
+            immagine.height = 800;
+            immagine.loading = "lazy";
+            slide.append(immagine);
+          }
+
+          const didascalia = document.createElement("figcaption");
+          aggiungiTesto(didascalia, "strong", sede.nome || "Sede");
+
+          const descrizione = [sede.indirizzo, sede.luogo]
+            .filter(Boolean)
+            .join(" — ");
+          if (descrizione) aggiungiTesto(didascalia, "span", descrizione);
+
+          const eventiSede = (eventi || []).filter(
+            evento => String(evento.sede_id) === String(sede.id)
+          );
+
+          if (eventiSede.length > 0) {
+            aggiungiTesto(didascalia, "p", "Eventi ospitati:");
+
+            const listaEventi = document.createElement("ul");
+            for (const evento of eventiSede) {
+              const voce = document.createElement("li");
+              const dettagli = [evento.data, evento.orario]
+                .filter(Boolean)
+                .join(" · ");
+              voce.textContent = dettagli
+                ? `${evento.titolo} — ${dettagli}`
+                : evento.titolo;
+              listaEventi.append(voce);
+            }
+            didascalia.append(listaEventi);
+          }
+
+          slide.append(didascalia);
+          galleria.append(slide);
+
+          const indirizzoCompleto = [sede.indirizzo, sede.luogo, "Torino"]
+            .filter(Boolean)
+            .join(", ");
+
+          const voceIndirizzo = document.createElement("li");
+          const nomeSede = document.createElement("strong");
+          nomeSede.textContent = sede.nome || "Sede";
+          voceIndirizzo.append(nomeSede);
+
+          if (indirizzoCompleto) {
+            voceIndirizzo.append(` — ${indirizzoCompleto}. `);
+
+            const link = document.createElement("a");
+            link.href = creaLinkIndicazioni(indirizzoCompleto);
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.textContent = "Indicazioni stradali";
+            voceIndirizzo.append(link);
+          }
+
+          indirizzi.append(voceIndirizzo);
+        }
+
+        stato.textContent = "";
+        inizializzaSwiper();
+      } catch (errore) {
+        console.error("Errore nel caricamento delle sedi:", errore);
+        stato.textContent =
+          "Non è stato possibile caricare le sedi. Riprova più tardi.";
+      }
+    }
+
     async function caricaMeteo() {
       const stato = document.querySelector("#stato-meteo");
       const dati = document.querySelector("#dati-meteo");
@@ -187,10 +279,7 @@
           "https://api.open-meteo.com/v1/forecast?latitude=45.0703&longitude=7.6869&current=temperature_2m,wind_speed_10m&timezone=Europe%2FRome";
 
         const risposta = await fetch(url);
-
-        if (!risposta.ok) {
-          throw new Error("Richiesta meteo non riuscita.");
-        }
+        if (!risposta.ok) throw new Error("Richiesta meteo non riuscita.");
 
         const risultato = await risposta.json();
         const corrente = risultato.current;
@@ -202,21 +291,20 @@
 
         document.querySelector("#temperatura").textContent =
           `${corrente.temperature_2m} ${unita.temperature_2m}`;
-
         document.querySelector("#vento").textContent =
           `${corrente.wind_speed_10m} ${unita.wind_speed_10m}`;
-
         document.querySelector("#ora-meteo").textContent =
           `${corrente.time.replace("T", " ")} (${risultato.timezone})`;
 
         stato.textContent = "";
         dati.hidden = false;
       } catch (errore) {
-        console.error(errore);
+        console.error("Errore nel caricamento del meteo:", errore);
         stato.textContent = "I dati meteo non sono disponibili al momento.";
       }
     }
 
+    caricaSedi();
     caricaMeteo();
   </script>
 </body>

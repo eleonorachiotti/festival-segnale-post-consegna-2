@@ -28,3 +28,58 @@ erDiagram
         string sede\_id
         string immagine\_alt
     }
+
+
+
+    # Schema del database Segnale
+
+Il database del sito è ospitato su Supabase, nello schema `public`.
+Le tabelle `sedi` ed `eventi` contengono i dati delle sedi e degli eventi
+del festival.
+
+## Tabella `sedi`
+
+| Campo | Tipo PostgreSQL | Null | Vincoli / descrizione |
+|---|---|---:|---|
+| `id` | `bigint` (`int8`) | No | Chiave primaria |
+| `nome` | `text` | Sì | Nome della sede |
+| `indirizzo` | `text` | Sì | Indirizzo della sede |
+| `luogo` | `text` | Sì | Informazioni aggiuntive sul luogo |
+| `immagine` | `text` | Sì | Percorso o URL dell’immagine |
+| `immagine_alt` | `text` | Sì | Testo alternativo dell’immagine |
+| `latitudine` | `double precision` (`float8`) | Sì | Latitudine della sede |
+| `longitudine` | `double precision` (`float8`) | Sì | Longitudine della sede |
+
+## Tabella `eventi`
+
+| Campo | Tipo PostgreSQL | Null | Vincoli / descrizione |
+|---|---|---:|---|
+| `id` | `bigint` (`int8`) | No | Chiave primaria |
+| `titolo` | `text` | Sì | Titolo dell’evento |
+| `data` | `text` | Sì | Data dell’evento |
+| `orario` | `text` | Sì | Orario dell’evento |
+| `categoria` | `text` | Sì | Categoria dell’evento |
+| `descrizione` | `text` | Sì | Descrizione dell’evento |
+| `immagine` | `text` | Sì | Percorso o URL dell’immagine |
+| `immagine_alt` | `text` | Sì | Testo alternativo dell’immagine |
+| `sede_id` | `bigint` (`int8`) | Sì | Chiave esterna verso `sedi.id` |
+
+## Relazioni
+
+La chiave esterna `eventi_sede_id_fkey` collega `eventi.sede_id` a
+`sedi.id`.
+
+Ogni evento può essere associato a una sede. Poiché `sede_id` ammette valori
+nulli, un evento può non avere una sede assegnata; il sito mostra in quel
+caso il fallback “Sede da definire”.
+
+## Accesso e sicurezza
+
+Row Level Security (RLS) è attiva sulle tabelle `sedi` ed `eventi`.
+Le policy consentono la lettura dei dati, senza autorizzare operazioni di
+scrittura pubbliche. Il ruolo `anon` dispone dei permessi `SELECT` sulle due
+tabelle:
+
+```sql
+grant select on sedi to anon;
+grant select on eventi to anon;
