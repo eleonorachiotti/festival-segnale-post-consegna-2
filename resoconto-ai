@@ -44,3 +44,47 @@ L’attivatore orario non è stato autorizzato né configurato, per evitare di c
 ### Verifiche e passaggi successivi
 
 La sezione delle notizie è stata verificata con Live Preview e il caricamento funziona. Restano da controllare la Home a larghezza mobile e desktop e la versione pubblica su GitHub Pages. Dopo aver completato tali verifiche, il sito aggiornato dovrà essere pubblicato nella repository esistente.
+
+## Sessione 3 — Verifica del database, aggiornamento dello schema e mappa Leaflet
+
+### Verifica dello schema Supabase
+
+- Interrogata la vista `information_schema.columns` per controllare i campi, i tipi PostgreSQL e la nullabilità delle tabelle `sedi` ed `eventi`.
+- Verificati i tipi restituiti:
+  - In `sedi`: `id` è `bigint`; `latitudine` e `longitudine` sono `double precision`; gli altri campi sono `text`.
+  - In `eventi`: `id` e `sede_id` sono `bigint`; gli altri campi sono `text`.
+- La prima verifica ha mostrato che `sedi.id` era già chiave primaria, mentre `eventi.id` risultava nullable e non era presente tra le chiavi primarie.
+- Controllati gli ID di `eventi` con una query per individuare valori nulli e duplicati. Il controllo ha restituito zero ID nulli e zero duplicati.
+- Aggiunto il vincolo `eventi_pkey` su `eventi.id` tramite SQL Editor.
+- Rieseguita la query dei vincoli per verificare il risultato: sono presenti la chiave primaria `sedi_pkey` su `sedi.id`, la chiave primaria `eventi_pkey` su `eventi.id` e la chiave esterna `eventi_sede_id_fkey` da `eventi.sede_id` a `sedi.id`.
+
+### Aggiornamento della documentazione dati
+
+- Aggiornato `dati/SCHEMA.md` con:
+  - l’elenco dei campi di `sedi` ed `eventi`;
+  - i tipi PostgreSQL verificati nel database;
+  - la nullabilità dei campi e le chiavi primarie;
+  - la chiave esterna `eventi.sede_id` → `sedi.id`;
+  - la relazione fra eventi e sedi e la gestione di un evento privo di sede;
+  - le indicazioni su RLS e accesso pubblico in sola lettura tramite il ruolo `anon`.
+- La mappa Leaflet non richiede modifiche aggiuntive alla scheda: utilizza le coordinate già documentate nei campi `latitudine` e `longitudine` di `sedi`.
+
+### Modifica di `info.html`
+
+- Esaminata la pagina `info.html` esistente, che già carica le sedi e gli eventi da Supabase e genera la galleria, gli eventi ospitati e gli indirizzi.
+- Sostituita la mappa incorporata di uMap con una mappa Leaflet dinamica.
+- Aggiunti i fogli di stile e lo script di Leaflet tramite CDN.
+- La mappa usa le coordinate `latitudine` e `longitudine` ricevute da Supabase:
+  - esclude sedi con coordinate mancanti o non valide;
+  - crea un segnaposto per ogni sede con coordinate valide;
+  - mostra il nome della sede nel popup del segnaposto;
+  - adatta l’inquadratura alla posizione dei segnaposto quando sono presenti più sedi.
+- Aggiunto uno stato testuale per il caricamento, l’assenza di coordinate o l’indisponibilità della mappa.
+- Impostata l’altezza della mappa nella pagina per renderla visibile e utilizzabile su schermi diversi.
+- Mantenute le altre funzionalità già presenti in `info.html`: galleria Swiper, eventi associati a ciascuna sede, indirizzi e collegamenti per le indicazioni stradali, sezione meteo e gestione degli errori nel caricamento dei dati.
+
+### Verifica
+
+- Salvato il file aggiornato e verificato `info.html` nella preview.
+- Confermato che la mappa e i segnaposto risultano visibili nella preview.
+- La verifica sulla versione pubblica di GitHub Pages resta da eseguire: controllare che `programma.html` e `info.html` mostrino correttamente i dati di Supabase anche dopo la pubblicazione.
